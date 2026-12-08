@@ -1,6 +1,6 @@
-# chat-backend-relay
+# lephone-relay
 
-聊天应用的「后端自动回复」中继，部署在 Cloudflare Workers 上。
+聊天应用的「后端自动回复」，部署在 Cloudflare Workers 上。
 
 页面开着的时候，自动回复由前端自己完成；页面关掉或切到后台之后，由这个后端接手，到点请求 AI，把回复先存起来，你下次打开页面时自动合并进聊天。
 
