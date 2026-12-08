@@ -26,7 +26,7 @@ const randMs=(f)=>{const r=(a,b)=>(Math.floor(Math.random()*(b-a+1))+a)*60000;re
 const pickText=(kind,d)=>{d=d||{};if(kind==='gemini'){const p=((((d.candidates||[])[0]||{}).content||{}).parts||[])[0]||{};return p.text||'';}if(kind==='claude'){return((d.content||[])[0]||{}).text||'';}return(((d.choices||[])[0]||{}).message||{}).content||'';};
 
 /*把回复里的文字消息转成历史行，追加进模板，保证下一轮不重复；格式不认识时返回空*/
-const replyLines=(text,tpl)=>{const i=text.indexOf('[');const j=text.lastIndexOf(']');if(i<0||j<=i)return[];let arr;try{arr=JSON.parse(text.slice(i,j+1));}catch(e){return[];}const out=[];arr.forEach(m=>{if(!m||typeof m.content!=='string'||(m.type&&m.type!=='text'))return;out.push((tpl.isGroup?(m.name||tpl.charName):tpl.charName)+': '+m.content);});return out;};
+const replyLines=(text,tpl)=>{const clean=text.replace(/<think>[^]*?<[/]think>/g,'');const i=clean.indexOf('[');const j=clean.lastIndexOf(']');if(i<0||j<=i)return[];let arr;try{arr=JSON.parse(clean.slice(i,j+1));}catch(e){return[];}if(!Array.isArray(arr))return[];const out=[];arr.forEach(m=>{if(!m||typeof m!=='object')return;const c=typeof m.message==='string'?m.message:(typeof m.content==='string'?m.content:'');if(!c||(m.type&&m.type!=='text'))return;if(tpl.isGroup&&!m.name)return;out.push((tpl.isGroup?m.name:tpl.charName)+': '+c);});return out;};
 
 /*Hub：保存快照与收件箱，接收同步和心跳，用闹钟在页面关闭后接手自动回复*/
 export class Hub{constructor(state,env){this.state=state;this.env=env;}
